@@ -1,0 +1,21 @@
+/**
+ * Result of one {@link AssetRiskService#score} run.
+ */
+type AssetRiskService.ScoreResult {
+  /** Id of the model version that produced the scores (the CHAMPION). */
+  modelVersion: string
+  /** The "as of" date of the current scores ({@link AssetCareConfig#dataAsOf}). */
+  scoreDate: datetime
+  /** Number of equipment assets that received a current score (expected 48). */
+  scoredAssets: int
+  /** Total {@link AssetRiskScore} rows written (current + 12 weekly history points per asset). */
+  rowsWritten: int
+  /** Number of assets currently banded High. */
+  highCount: int
+  /** Number of assets currently banded Medium. */
+  mediumCount: int
+  /** Number of assets currently banded Low. */
+  lowCount: int
+  /** Wall-clock time when scoring finished. */
+  scoredAt: datetime
+}

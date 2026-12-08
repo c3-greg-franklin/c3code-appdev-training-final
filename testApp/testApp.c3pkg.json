@@ -1,0 +1,9 @@
+{
+  "author": "{{author}}",
+  "name": "testApp",
+  "description": "{{description}}",
+  "dependencies": {
+    "mcpServer": "8.10"
+  },
+  "version": "1.0.0"
+}

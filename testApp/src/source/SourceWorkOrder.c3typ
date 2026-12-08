@@ -1,0 +1,77 @@
+/**
+ * The raw shape of one row of the CMMS export `work_orders.csv`, exactly as the file has it.
+ *
+ * A *source type* mixes `Source` and is transient: nothing is stored, it only describes the columns so the data
+ * integration framework can parse the file. Each field maps to one CSV column via `@ser(name="...")` because the
+ * CMMS uses upper-case snake-case headers that are not valid C3 field names. The transform
+ * `metadata/Transform/SourceWorkOrder-WorkOrder.js` turns one of these into a {@link WorkOrder}.
+ *
+ * Attendees copy this file in training step 2 to build `SourcePartUsage`.
+ */
+type SourceWorkOrder mixes Source {
+  /**
+   * Work order number, for example `WO-10001`. Becomes the {@link WorkOrder} id.
+   */
+  @ser(name="WO_NUMBER")
+  woNumber: string
+
+  /**
+   * Asset tag the work order is for, for example `NP-CWS-01`. Becomes the {@link WorkOrder#asset} reference.
+   */
+  @ser(name="ASSET_ID")
+  assetId: string
+
+  /**
+   * CMMS work type code: `PM` (preventive), `CM` (corrective) or `INSP` (inspection).
+   */
+  @ser(name="WO_TYPE")
+  woType: string
+
+  /**
+   * CMMS priority code 1 to 4, where 1 is the most urgent.
+   */
+  @ser(name="PRIORITY")
+  priority: int
+
+  /**
+   * CMMS status code: `OPEN`, `INPRG`, `COMP` or `CANC`.
+   */
+  @ser(name="STATUS")
+  status: string
+
+  /**
+   * Timestamp the work order was opened (ISO-8601, UTC).
+   */
+  @ser(name="OPENED_AT")
+  openedAt: datetime
+
+  /**
+   * Timestamp the work order was closed. Empty in the file while the work order is still open.
+   */
+  @ser(name="CLOSED_AT")
+  closedAt: datetime
+
+  /**
+   * Due date (`YYYY-MM-DD`). Parsed as midnight UTC of that day.
+   */
+  @ser(name="DUE_DATE")
+  dueDate: datetime
+
+  /**
+   * Technician code, for example `T-NP-01`. Becomes the {@link WorkOrder#technician} reference.
+   */
+  @ser(name="TECH_ID")
+  techId: string
+
+  /**
+   * Free-text description of the job.
+   */
+  @ser(name="DESCRIPTION")
+  description: string
+
+  /**
+   * Labour hours booked on the job.
+   */
+  @ser(name="LABOR_HRS")
+  laborHrs: double
+}

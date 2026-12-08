@@ -1,0 +1,25 @@
+/**
+ * One interval of an asset's sensor history as returned by {@link Asset#sensorHistory}: the metric values for
+ * temperature, vibration and pressure at one timestamp. A plain value type (not persisted) shaped for charting.
+ */
+type Asset.SensorPoint {
+  /**
+   * Start of the interval (UTC).
+   */
+  timestamp: datetime
+
+  /**
+   * Average temperature in °C over the interval (`AverageTemperature` metric). Null when the asset had no readings.
+   */
+  temperature: double
+
+  /**
+   * Average vibration in mm/s over the interval (`AverageVibration` metric). Null when the asset had no readings.
+   */
+  vibration: double
+
+  /**
+   * Average pressure in bar over the interval (`AveragePressure` metric). Null when the asset had no readings.
+   */
+  pressure: double
+}

@@ -1,0 +1,6 @@
+{
+  "id": "VibrationTrend",
+  "name": "VibrationTrend",
+  "expression": "AverageVibration7d / AverageVibration30d",
+  "description": "Last week's vibration relative to the last month's: 1.0 means no change, 1.5 means vibration is 50% above its monthly average. Model feature vibrationTrend."
+}

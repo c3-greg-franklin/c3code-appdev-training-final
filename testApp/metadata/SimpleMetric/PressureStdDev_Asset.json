@@ -1,0 +1,8 @@
+{
+  "id": "PressureStdDev_Asset",
+  "name": "PressureStdDev",
+  "srcType": "Asset",
+  "path": "sensorSeries",
+  "expression": "stddev(avg(normalized.data.pressure))",
+  "description": "Standard deviation (bar) of the asset's pressure readings over the whole evaluation period (one value per evaluation, not per interval): how unstable pressure was in that period. Note: the per-interval form stddev(normalized.data.pressure) fails on days with a single reading on this platform version, so the rolling 7-day feature uses PressureStdDev7d = window('STDDEV', AveragePressure, -7, 7) instead. Evaluate with Asset.evalMetrics({ expressions: ['PressureStdDev'], ids: [...], start, end })."
+}

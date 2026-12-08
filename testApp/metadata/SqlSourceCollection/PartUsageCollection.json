@@ -1,0 +1,10 @@
+{
+  "type": "SqlSourceCollection",
+  "description": "The Databricks part_usage table. Rows are read as SourcePartUsage and transformed into PartUsage by metadata/Transform/SourcePartUsage-PartUsage.js. Every run re-reads the whole table (fullSync).",
+  "name": "PartUsageCollection",
+  "sourceSystem": { "name": "PartUsage" },
+  "source": "SourcePartUsage",
+  "declaredSchemaName": "workspace.assetcare_training.part_usage",
+  "cdcOrder": "updatedAt, id",
+  "fullSync": true
+}

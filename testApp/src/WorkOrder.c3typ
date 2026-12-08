@@ -1,0 +1,110 @@
+/**
+ * A maintenance job on an {@link Asset}, imported from the CMMS export `work_orders.csv`.
+ *
+ * This is the worked data-integration example of the training: the raw CMMS columns and codes
+ * (`WO_TYPE = PM/CM/INSP`, `PRIORITY = 1..4`, `STATUS = OPEN/INPRG/COMP/CANC`) are received by the source type
+ * {@link SourceWorkOrder} and translated into the readable values below by the transform
+ * `metadata/Transform/SourceWorkOrder-WorkOrder.js`. The id is the CMMS work order number (for example `WO-10001`),
+ * so loading the same file twice simply updates the same records.
+ *
+ * "Overdue" is deliberately **not** a calc field: the app's notion of "today" is {@link AssetCareConfig#dataAsOf},
+ * and a calc field expression cannot read a Config value on this platform version. {@link WorkOrder#overdueFilter}
+ * is the single server-side definition instead, and the UI flags rows with the same rule.
+ */
+entity type WorkOrder {
+  /**
+   * The asset the work is done on. Row-level security for technicians walks `asset.site.technicians.email`.
+   */
+  asset: Asset
+
+  /**
+   * Technician assigned to the job. May be null for unassigned work orders.
+   */
+  technician: Technician
+
+  /**
+   * Kind of work: `Preventive` (from `PM`), `Corrective` (from `CM`) or `Inspection` (from `INSP`).
+   * Done preventive work orders drive the `daysSincePreventive` model feature.
+   */
+  workType: string
+
+  /**
+   * Urgency: `Critical` (1), `High` (2), `Medium` (3) or `Low` (4).
+   */
+  priority: string
+
+  /**
+   * Lifecycle state: `Open` (OPEN), `In Progress` (INPRG), `Done` (COMP) or `Cancelled` (CANC).
+   * `Open` and `In Progress` count as "open" everywhere in the app.
+   */
+  status: string
+
+  /**
+   * When the work order was raised.
+   */
+  openedAt: datetime
+
+  /**
+   * When the work was completed or cancelled. Null while the work order is open.
+   */
+  closedAt: datetime
+
+  /**
+   * Date the work should be finished by. A work order is overdue when it is still open and `dueDate` is before
+   * {@link AssetCareConfig#dataAsOf}.
+   */
+  dueDate: datetime
+
+  /**
+   * Free-text description from the CMMS.
+   */
+  description: string
+
+  /**
+   * Labour booked against the job, in hours.
+   */
+  laborHours: double
+
+  /**
+   * Parts consumed on this work order. Inverse of {@link PartUsage#workOrder}.
+   */
+  partsUsed: [PartUsage](workOrder)
+
+  /**
+   * Total cost of the parts used on this work order, in USD: the sum of {@link PartUsage#totalCost} over
+   * {@link WorkOrder#partsUsed}. Null when no parts are booked. Stored so it can be sorted and filtered on.
+   */
+  totalPartsCost: double stored calc sum(partsUsed.totalCost)
+
+  /**
+   * The one definition of "overdue" for the whole app, as a C3 filter expression:
+   * `(status == 'Open' || status == 'In Progress') && dueDate < dateTime('<dataAsOf>')`, with `dataAsOf` read from
+   * {@link AssetCareConfig}. The Dashboard tile, the Work Orders "Overdue" toggle and the training checks all pass
+   * this string to `WorkOrder.fetch` / `fetchCount`, so row-level security still applies to the caller.
+   *
+   * @return a filter expression that can be passed as `filter` to `WorkOrder.fetch`
+   */
+  overdueFilter: function(): string js-server
+
+  /**
+   * Changes the status of this work order and sets or clears {@link WorkOrder#closedAt} accordingly
+   * (`Done`/`Cancelled` stamp it with {@link AssetCareConfig#dataAsOf}; `Open`/`In Progress` clear it).
+   *
+   * This is the only write the Technician role is granted (`allow:WorkOrder::changeStatus`), guarded by the data
+   * permission `WorkOrder::changeStatus:(asset.site.technicians.email == _context.userId)` so a technician can only
+   * touch work orders at their own site. Admins may call it too; the UI uses it for both roles.
+   *
+   * @param newStatus one of `Open`, `In Progress`, `Done`, `Cancelled`; anything else is rejected
+   * @return the updated work order
+   */
+  changeStatus: member function(newStatus: !string): WorkOrder js-server
+
+  /**
+   * The work orders with the highest {@link WorkOrder#totalPartsCost}, most expensive first. Work orders without any
+   * parts are left out. Reads through `WorkOrder.fetch`, so a technician only gets work orders of their own site.
+   *
+   * @param limit how many work orders to return, at least 1; defaults to 10
+   * @return up to `limit` work orders, ordered by descending {@link WorkOrder#totalPartsCost}
+   */
+  costliestWorkOrders: function(limit: int = 10): [WorkOrder] js-server
+}

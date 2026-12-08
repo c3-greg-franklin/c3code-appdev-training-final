@@ -1,0 +1,4 @@
+{
+  "name": "AssetCareFiles",
+  "description": "File drop for AssetCare CSV exports. The platform manages the storage; files are uploaded into each collection's inboxUrl()."
+}

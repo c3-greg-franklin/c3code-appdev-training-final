@@ -1,0 +1,8 @@
+{
+  "id": "AverageVibration_Asset",
+  "name": "AverageVibration",
+  "srcType": "Asset",
+  "path": "sensorSeries",
+  "expression": "avg(avg(normalized.data.vibration))",
+  "description": "Average vibration (mm/s) of the asset's sensor readings over each interval. Evaluate with Asset.evalMetrics({ expressions: ['AverageVibration'], ids: [...], start, end, interval })."
+}

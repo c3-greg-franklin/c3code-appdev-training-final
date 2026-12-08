@@ -1,0 +1,20 @@
+/**
+ * What the UI needs to know once per page load: the {@link AssetCareConfig} values and the signed-in user
+ * ({@link AssetCareService.UserInfo}). Returned by {@link AssetCareService#appInfo}.
+ */
+type AssetCareService.AppInfo {
+  /** The app's "today" ({@link AssetCareConfig#dataAsOf}); the UI derives overdue flags and 90-day windows from it. */
+  dataAsOf: datetime
+  /** Lower bound of the High risk band ({@link AssetCareConfig#riskBandHigh}). */
+  riskBandHigh: double
+  /** Lower bound of the Medium risk band ({@link AssetCareConfig#riskBandMedium}). */
+  riskBandMedium: double
+  /** URL of the instructor's final version, or empty ({@link AssetCareConfig#finalVersionUrl}). */
+  finalVersionUrl: string
+  /** Header badge text ({@link AssetCareConfig#versionLabel}). */
+  versionLabel: string
+  /** Name of the C3 application (for display). */
+  appName: string
+  /** The signed-in user and what they may do. */
+  user: AssetCareService.UserInfo
+}

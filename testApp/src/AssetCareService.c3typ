@@ -1,0 +1,22 @@
+/**
+ * Small read-only service the React UI calls once per page load. It exists for the two things the UI cannot get by
+ * fetching entity types directly: the app configuration ({@link AssetCareConfig}) and who the signed-in user is and
+ * what they may do.
+ *
+ * Everything else the screens show (assets, work orders, scores, charts) is read straight from the entity types
+ * with `fetch` / `fetchCount` / `Asset.sensorHistory`, so the platform's role and data permissions decide what each
+ * user sees. There is deliberately no "dashboardSummary" method here: a server method aggregating on behalf of the
+ * caller would bypass the Technician role's row-level filter.
+ */
+type AssetCareService {
+  /**
+   * Configuration values plus the signed-in user's identity, role and capabilities.
+   *
+   * Capabilities are computed with the platform `Authorizer` (can this user call `AssetRiskService.score`? can they
+   * call `WorkOrder.changeStatus`?) rather than by checking role names, so adding a role in the training (Viewer in
+   * step 6) needs no code change here.
+   *
+   * @return the app info for the current user
+   */
+  appInfo: function(): AssetCareService.AppInfo js-server
+}

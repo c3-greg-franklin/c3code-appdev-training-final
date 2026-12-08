@@ -1,0 +1,8 @@
+{
+  "id": "assetcare-daily-scoring",
+  "name": "AssetCare daily risk scoring",
+  "description": "Runs AssetRiskService.score every day at 06:00 UTC so every equipment asset has a current AssetRiskScore from the CHAMPION model.",
+  "action": { "typeName": "AssetRiskService", "actionName": "score" },
+  "inputs": {},
+  "scheduleDef": { "cronExpression": "0 0 6 * * ?", "timeZone": "UTC" }
+}

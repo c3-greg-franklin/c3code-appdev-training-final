@@ -1,0 +1,47 @@
+/**
+ * One line of part consumption booked against a {@link WorkOrder}: which part, how many, at what price and from
+ * which supplier. The id is the part usage code from the source data (for example `PU-000001`), so reloading the
+ * same source updates the same records.
+ */
+entity type PartUsage {
+  /**
+   * The work order the part was used on.
+   */
+  workOrder: WorkOrder
+
+  /**
+   * Manufacturer or catalog part number, for example `BRG-6205-2RS`.
+   */
+  partNumber: string
+
+  /**
+   * Human-readable name of the part, for example `Deep groove ball bearing 6205`.
+   */
+  description: string
+
+  /**
+   * Number of units used.
+   */
+  quantity: int
+
+  /**
+   * Price of one unit, in USD.
+   */
+  unitCost: double
+
+  /**
+   * Cost of the line, in USD: {@link PartUsage#quantity} times {@link PartUsage#unitCost}. Stored so it can be
+   * sorted, filtered and summed; it is computed by the platform and is never written directly.
+   */
+  totalCost: double stored calc quantity * unitCost
+
+  /**
+   * Name of the supplier the part was bought from.
+   */
+  supplier: string
+
+  /**
+   * When the part was used on the work order (UTC).
+   */
+  usedAt: datetime
+}

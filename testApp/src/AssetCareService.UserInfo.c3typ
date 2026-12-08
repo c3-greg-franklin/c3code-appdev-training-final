@@ -1,0 +1,31 @@
+/**
+ * The signed-in user as seen by AssetCare: identity, matched {@link Technician} (by e-mail), role label and the
+ * capabilities the UI uses to hide controls the server would reject anyway. Part of {@link AssetCareService.AppInfo}.
+ */
+type AssetCareService.UserInfo {
+  /** C3 user id (for test users this is the e-mail address). */
+  id: string
+  /** Display name. */
+  name: string
+  /** The AssetCare role label shown in the header: `Admin`, `Technician`, `Viewer` or `Platform admin`. */
+  roleLabel: string
+  /** Id of the {@link Technician} whose `email` equals the user id, when there is one. */
+  technicianId: string
+  /** Id of the technician's site, when the user is a technician. */
+  siteId: string
+  /** Name of the technician's site, when the user is a technician. */
+  siteName: string
+  /** True when the user may call `AssetRiskService.score` (shows the "Score now" button). */
+  canScore: boolean
+  /** True when the user may call `WorkOrder.changeStatus` (shows the status control). */
+  canChangeStatus: boolean
+  /** True when the user may call `AssetRiskService.train` (model retraining in training step 4). */
+  canTrain: boolean
+  /** True when the user may call `AssetCareSetup.startReset` (shows the "Restart app" button). */
+  canReset: boolean
+  /**
+   * True when the user may read {@link PartUsage} (`fetch`). False for the Viewer role: the UI then hides the
+   * Parts & Cost screen and every part cost, including {@link WorkOrder#totalPartsCost}.
+   */
+  canSeeParts: boolean
+}

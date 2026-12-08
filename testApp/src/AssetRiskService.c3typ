@@ -1,0 +1,58 @@
+/**
+ * Trains, promotes and runs the asset risk model (`AssetRiskModel`), which predicts the chance that an equipment
+ * {@link Asset} fails in the next 14 days.
+ *
+ * Built entirely with platform ML types: `Feature.Set`s from {@link AssetRiskFeatures}, an `MlPipeline`
+ * (scikit-learn `StandardScaler` → `LogisticRegression(class_weight='balanced')`) authored with
+ * `MlPipeline.Authoring`, an `MlProject` named `AssetRiskModel` (subject {@link Asset}, target
+ * {@link AssetRiskScore}) and one create-only `MlModel` per version (`asset-risk-v1`, `asset-risk-v2`, ...). The
+ * version whose deployment route is CHAMPION is the active one; older versions stay registered for comparison.
+ *
+ * Only the Admin role may call this type (`allow:AssetRiskService::*`); the daily `assetcare-daily-scoring`
+ * CronJob calls {@link #score}. Methods that import scikit-learn claim the `py-sklearn_312` runtime.
+ */
+type AssetRiskService {
+  /**
+   * Trains the next model version and registers it.
+   *
+   * Steps: make sure the feature sets exist → author the pipeline → create `MlModel asset-risk-v<N>` → train on
+   * rows from 2026-01-07 up to (not including) 2026-08-14 → score the hold-out rows 2026-08-14 .. 2026-11-22 and
+   * compute AUC, precision and recall at the High threshold → deploy the model (route status CANDIDATE) → write an
+   * {@link AssetRiskModelVersion} card with the feature list, window, metrics, coefficients and trained time.
+   * Training plus hold-out scoring takes about a minute. The new version is **not** active until
+   * {@link #promote} is called.
+   *
+   * @param notes optional free text stored on the version card (for example "added partsCost90d")
+   * @return the registered version
+   */
+  train: function(notes: string): AssetRiskModelVersion py-sklearn_312
+
+  /**
+   * Makes a version the active one: its route becomes CHAMPION and every other route of the project is RETIRED.
+   * Mirrors the labels onto the {@link AssetRiskModelVersion} cards.
+   *
+   * @param versionId the version to activate, for example `asset-risk-v2`
+   * @return the promoted version
+   */
+  promote: function(versionId: !string): AssetRiskModelVersion py
+
+  /**
+   * Scores every equipment asset with the CHAMPION model: writes one {@link AssetRiskScore} per asset for
+   * {@link AssetCareConfig#dataAsOf} and one per week for the 12 weeks before it, sets `riskBand` from the config
+   * thresholds, fills `topDrivers` (coefficient × standardized value, top 3) and updates
+   * {@link Asset#latestRiskScore}. Run daily by the `assetcare-daily-scoring` CronJob and on demand from the
+   * Model page's "Score now" button.
+   *
+   * @return what was scored and how many assets fall in each band
+   */
+  score: function(): AssetRiskService.ScoreResult py
+
+  /**
+   * One-paragraph explanation of an asset's current risk (band, probability, top drivers, model version) built from
+   * its latest {@link AssetRiskScore}. Shaped as a tool for the in-app assistant of training step 5.
+   *
+   * @param assetId the asset to explain
+   * @return the explanation, or a sentence saying the asset has no score
+   */
+  explainRisk: function(assetId: !string): string py
+}

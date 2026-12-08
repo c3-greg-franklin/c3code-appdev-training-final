@@ -1,0 +1,6 @@
+{
+  "id": "MaxTemperature7d",
+  "name": "MaxTemperature7d",
+  "expression": "window('MAX', MaxTemperature, -7, 7)",
+  "description": "Highest daily MaxTemperature over the 7 days before each day."
+}

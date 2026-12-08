@@ -1,0 +1,19 @@
+{
+  // Build/CI type-check (`npm run build`). `tsconfig.json` stays the editor config.
+  //
+  // The vendored Agentix chat library (../agentix-chat-ui) ships pre-type-checked and is NOT re-checked here:
+  // `paths` drops every leg that resolves into its source and maps `@c3/agentix-client-ui[/*]` onto the
+  // build-only ambient stub in build-types/. Vite (vite.config.mts) does the real runtime resolution.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@c3/agentix-client-ui": ["./build-types/vendored-library.d.ts"],
+      "@c3/agentix-client-ui/*": ["./build-types/vendored-library.d.ts"]
+    }
+  },
+  "include": ["src", "build-types"],
+  "exclude": ["../agentix-chat-ui/**", "node_modules", "tests", "**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"]
+}

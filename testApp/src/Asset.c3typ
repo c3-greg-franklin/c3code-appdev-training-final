@@ -1,0 +1,103 @@
+/**
+ * A piece of equipment, or the system that groups several pieces of equipment, installed at a {@link Site}.
+ *
+ * Two levels exist in the data: 12 *systems* (`assetType == 'System'`, `parent == null`) and 48 *equipment* assets
+ * (pumps, motors, compressors, generators, conveyors, HVAC units) whose `parent` is a system. Only equipment assets
+ * have sensor readings, risk scores and a place in the ML model.
+ *
+ * `Asset` mixes `MlSubject` (which brings `FeatureEvaluatable`), so metrics (`metadata/SimpleMetric/*_Asset.json`)
+ * are evaluated on it with `Asset.evalMetrics(...)`, `Feature.Set`s are keyed to it (`Asset#riskFeaturesV1`) and
+ * the `AssetRiskModel` ML project predicts for it.
+ *
+ * The id is the asset tag from the source data (for example `NP-CWS-01`); `name` is built in.
+ */
+entity type Asset mixes MlSubject {
+  /**
+   * Kind of asset. One of `System`, `Pump`, `Motor`, `Compressor`, `Generator`, `Conveyor`, `HVAC Unit`.
+   * Kept as a string (not an enum type) because the value set comes straight from the source data and the training
+   * exercises filter on it as text.
+   */
+  assetType: string
+
+  /**
+   * Site where the asset is installed. Required for row-level security: every Technician data permission walks
+   * `site.technicians.email`.
+   */
+  site: Site
+
+  /**
+   * The system this piece of equipment belongs to. Null for the 12 systems themselves.
+   */
+  parent: Asset
+
+  /**
+   * Equipment grouped under this system. Inverse of {@link Asset#parent}; empty for equipment assets.
+   */
+  children: [Asset](parent)
+
+  /**
+   * Manufacturer name as recorded in the asset register.
+   */
+  manufacturer: string
+
+  /**
+   * Date the asset was commissioned. Feeds the `assetAgeYears` model feature
+   * (see {@link AssetRiskFeatures#featureColumns}).
+   */
+  installDate: datetime
+
+  /**
+   * Business criticality: `High`, `Medium` or `Low`.
+   */
+  criticality: string
+
+  /**
+   * Current operating status as of {@link AssetCareConfig#dataAsOf}: `Running`, `Maintenance` or `Down`.
+   * An asset that is `Down` has no sensor readings for the period it is down.
+   */
+  status: string
+
+  /**
+   * Maintenance work orders raised against this asset. Inverse of {@link WorkOrder#asset}.
+   */
+  workOrders: [WorkOrder](asset)
+
+  /**
+   * Recorded failures of this asset. Inverse of {@link FailureEvent#asset}. The ML label is
+   * "does a failure happen in the 14 days after the row's day".
+   */
+  failures: [FailureEvent](asset)
+
+  /**
+   * Weekly risk scores written by {@link AssetRiskService#score}. Inverse of {@link AssetRiskScore#asset}.
+   */
+  riskScores: [AssetRiskScore](asset)
+
+  /**
+   * The sensor time series header(s) for this asset. Only equipment assets have one (id `<assetId>-sensors`);
+   * systems have none. Metrics use `path: "sensorSeries"` to reach the normalized readings.
+   */
+  sensorSeries: [AssetSensorSeries](asset)
+
+  /**
+   * The most recent {@link AssetRiskScore} (the one dated {@link AssetCareConfig#dataAsOf}). Maintained by
+   * {@link AssetRiskService#score} so the Assets list and Dashboard can show the current risk with one fetch
+   * (`include: "latestRiskScore.risk, latestRiskScore.riskBand"`) instead of joining the score table client-side.
+   */
+  latestRiskScore: AssetRiskScore
+
+  /**
+   * Returns the asset's temperature, vibration and pressure history as one row per interval, evaluated through the
+   * `AverageTemperature`, `AverageVibration` and `AveragePressure` metrics (never by looping over raw readings).
+   *
+   * Declared as a *member* function so the Technician role can attach a data permission to it
+   * (`Asset::sensorHistory:(site.technicians.email == _context.userId)`): the platform checks the condition against
+   * this asset before the method runs, so a technician cannot chart another site's equipment.
+   *
+   * @param start    inclusive start of the range (defaults to 90 days before {@link AssetCareConfig#dataAsOf})
+   * @param end      exclusive end of the range (defaults to {@link AssetCareConfig#dataAsOf})
+   * @param interval metric interval, `DAY` (default) or `HOUR`
+   * @return one {@link Asset.SensorPoint} per interval, oldest first; empty for a system asset
+   */
+  sensorHistory: member function(start: datetime, end: datetime, interval: string): [Asset.SensorPoint] js-server
+}

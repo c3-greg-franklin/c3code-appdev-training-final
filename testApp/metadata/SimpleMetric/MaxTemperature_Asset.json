@@ -1,0 +1,8 @@
+{
+  "id": "MaxTemperature_Asset",
+  "name": "MaxTemperature",
+  "srcType": "Asset",
+  "path": "sensorSeries",
+  "expression": "max(max(normalized.data.temperature))",
+  "description": "Highest temperature (°C) seen in each interval. Evaluate with Asset.evalMetrics({ expressions: ['MaxTemperature'], ids: [...], start, end, interval })."
+}

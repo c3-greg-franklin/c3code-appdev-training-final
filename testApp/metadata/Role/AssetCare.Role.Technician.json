@@ -1,0 +1,33 @@
+{
+  "id": "AssetCare.Role.Technician",
+  "description": "Site technician (preview user). Reads assets, work orders, failures, sensor history and risk scores of their own site only, and may change the status of their site's work orders. The signed-in user is matched to a Technician by e-mail: every condition below compares the technicians of the record's site with _context.userId (the C3 user id, which is the e-mail address). No access to the raw sensor readings, to the model service or to setup.",
+  "nestedRoles": [],
+  "permissions": [
+    "allow:Site:read:",
+    "allow:Asset:read:",
+    "allow:Asset::sensorHistory",
+    "allow:Technician:read:",
+    "allow:WorkOrder:read:",
+    "allow:WorkOrder::changeStatus",
+    "allow:WorkOrder::overdueFilter",
+    "allow:WorkOrder::costliestWorkOrders",
+    "allow:FailureEvent:read:",
+    "allow:AssetRiskScore:read:",
+    "allow:AssetSensorSeries:read:",
+    "allow:AssetRiskModelVersion:read:",
+    "allow:AssetCareService::appInfo",
+    "allow:TestIdp::unassumeUser",
+    "allow:UrlQuery::withStringParameters"
+  ],
+  "dataPermissions": [
+    "Site:read::(technicians.email == _context.userId)",
+    "Asset:read::(site.technicians.email == _context.userId)",
+    "Asset::sensorHistory:(site.technicians.email == _context.userId)",
+    "Technician:read::(site.technicians.email == _context.userId)",
+    "WorkOrder:read::(asset.site.technicians.email == _context.userId)",
+    "WorkOrder::changeStatus:(asset.site.technicians.email == _context.userId)",
+    "FailureEvent:read::(asset.site.technicians.email == _context.userId)",
+    "AssetRiskScore:read::(asset.site.technicians.email == _context.userId)",
+    "AssetSensorSeries:read::(asset.site.technicians.email == _context.userId)"
+  ]
+}

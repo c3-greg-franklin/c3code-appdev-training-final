@@ -1,0 +1,6 @@
+{
+  "id": "AverageVibration30d",
+  "name": "AverageVibration30d",
+  "expression": "window('AVG', AverageVibration, -30, 30)",
+  "description": "Mean of the daily AverageVibration over the 30 days before each day. Baseline for VibrationTrend."
+}

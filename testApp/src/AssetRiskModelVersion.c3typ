@@ -1,0 +1,113 @@
+/**
+ * The registry card of one trained version of the risk model, for example `asset-risk-v1`.
+ *
+ * The platform already keeps the model itself (`MlModel`), its deployment (`MlModel.Route`) and the feature sets.
+ * This small entity mirrors the facts the Model page and the training checks want to show side by side (feature
+ * list, training window, hold-out metrics, coefficients, route status) so comparing versions is **one fetch**:
+ * `AssetRiskModelVersion.fetch({ order: 'descending(versionNumber)' })`.
+ *
+ * Written by {@link AssetRiskService#train}; `routeStatus` and `lastScoredAt` are refreshed by
+ * {@link AssetRiskService#promote} and {@link AssetRiskService#score}. The id equals the `MlModel` id.
+ */
+entity type AssetRiskModelVersion {
+  /**
+   * Sequential version number (1 for `asset-risk-v1`).
+   */
+  versionNumber: int
+
+  /**
+   * The **trained** platform `MlModel`. `MlModel.train()` leaves the registered model (`asset-risk-v1`, the same id
+   * as this card) untouched and returns a new trained record with a generated id; that record is what gets deployed
+   * and scored with, so the card keeps the link. `MlModel` is create-only, which is also why the card holds the
+   * mutable bits (`routeStatus`, `lastScoredAt`).
+   */
+  model: MlModel
+
+  /**
+   * Ordered names of the input features, as defined by {@link AssetRiskFeatures#featureColumns} at training time.
+   */
+  featureNames: [string]
+
+  /**
+   * First day of the training rows (inclusive).
+   */
+  trainStart: datetime
+
+  /**
+   * End of the training rows (exclusive) and start of the hold-out rows.
+   */
+  trainEnd: datetime
+
+  /**
+   * End of the hold-out rows (exclusive).
+   */
+  holdoutEnd: datetime
+
+  /**
+   * Number of (asset, day) rows the model was fitted on.
+   */
+  trainingRows: int
+
+  /**
+   * Number of hold-out rows the metrics below were computed on.
+   */
+  holdoutRows: int
+
+  /**
+   * Area under the ROC curve on the hold-out rows.
+   */
+  auc: double
+
+  /**
+   * Precision on the hold-out rows when predicting "fails" for `risk >= riskBandHigh`.
+   */
+  precisionAtHigh: double
+
+  /**
+   * Recall on the hold-out rows when predicting "fails" for `risk >= riskBandHigh`.
+   */
+  recallAtHigh: double
+
+  /**
+   * Logistic-regression coefficient per feature on the standardized scale, for example
+   * `{ "vibrationTrend": 1.42, "assetAgeYears": 0.31 }`. Drawn as a bar chart on the Model page and used to
+   * compute {@link AssetRiskScore#topDrivers}.
+   */
+  coefficients: json
+
+  /**
+   * Logistic-regression intercept.
+   */
+  intercept: double
+
+  /**
+   * Mean of each feature learned by the `StandardScaler`, keyed by feature name.
+   */
+  scalerMeans: json
+
+  /**
+   * Standard deviation of each feature learned by the `StandardScaler`, keyed by feature name.
+   */
+  scalerScales: json
+
+  /**
+   * When training finished (UTC, real wall-clock time).
+   */
+  trainedAt: datetime
+
+  /**
+   * Mirror of the `MlModel.Route` status label: `CANDIDATE`, `CHAMPION`, `CHALLENGER` or `RETIRED`.
+   * The route is the source of truth; this copy exists so the Model page needs no second fetch.
+   */
+  routeStatus: string
+
+  /**
+   * When this version last wrote {@link AssetRiskScore}s.
+   */
+  lastScoredAt: datetime
+
+  /**
+   * Free text, for example what changed compared with the previous version.
+   */
+  notes: string
+}

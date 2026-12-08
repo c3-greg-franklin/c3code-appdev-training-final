@@ -1,0 +1,30 @@
+/**
+ * A maintenance worker employed at one {@link Site}.
+ *
+ * Besides being the person assigned to {@link WorkOrder}s, a technician is how AssetCare maps a signed-in user to
+ * a site: the Technician role's data permissions compare `technicians.email` with the id of the user making the
+ * request (`_context.userId`). A C3 user whose id equals a technician's `email` therefore sees only that
+ * technician's site. The id is the technician code from the source data (for example `T-NP-01`); `name` is built in.
+ */
+entity type Technician {
+  /**
+   * Work e-mail, lower case. Must equal the C3 user id of the person for row-level security to recognise them
+   * (`maria.lopez@example.com` is the test technician created by {@link AssetCareSetup#createTestUsers}).
+   */
+  email: string
+
+  /**
+   * Trade: `Mechanical`, `Electrical`, `HVAC` or `Instrumentation`.
+   */
+  skill: string
+
+  /**
+   * Home site of the technician.
+   */
+  site: Site
+
+  /**
+   * Work orders assigned to this technician. Inverse of {@link WorkOrder#technician}.
+   */
+  workOrders: [WorkOrder](technician)
+}

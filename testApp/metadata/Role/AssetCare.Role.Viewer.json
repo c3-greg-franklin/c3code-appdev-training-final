@@ -1,0 +1,23 @@
+{
+  "id": "AssetCare.Role.Viewer",
+  "description": "Read-only AssetCare user across every site: assets, sensor history, work orders, failures, technicians, risk scores and model versions. Cannot change anything (no write/delete, no WorkOrder.changeStatus), cannot read PartUsage (no part costs, no Parts & Cost screen) and cannot call AssetRiskService (cannot score or train the risk model). No data permissions, so every site is visible.",
+  "nestedRoles": [],
+  "permissions": [
+    "allow:Site:read:",
+    "allow:Asset:read:",
+    "allow:Asset::sensorHistory",
+    "allow:Technician:read:",
+    "allow:WorkOrder:read:",
+    "allow:WorkOrder::overdueFilter",
+    "allow:FailureEvent:read:",
+    "allow:AssetRiskScore:read:",
+    "allow:AssetSensorSeries:read:",
+    "allow:AssetRiskModelVersion:read:",
+    "allow:AssetCareService::appInfo",
+    "allow:TestIdp::unassumeUser",
+    "allow:UrlQuery::withStringParameters"
+  ],
+  "dataPermissions": [
+    "PartUsage:read::(!exists(id))"
+  ]
+}

@@ -1,0 +1,38 @@
+/**
+ * Application settings for AssetCare. One instance per app (`Singleton`); defaults live in
+ * `config/AssetCareConfig/AssetCareConfig.json` and any environment can override a value with
+ * `AssetCareConfig.inst().setConfigValue('<field>', <value>, ConfigOverride.APP)`.
+ *
+ * Read values with `AssetCareConfig.inst().configValue('<field>')`. Values are cached by the platform, so reading
+ * them on every request is fine.
+ */
+type AssetCareConfig mixes Config, Singleton {
+  /**
+   * The app's "today". Every relative date in AssetCare (overdue work orders, failures in the last 90 days, the
+   * score date, the training window) is computed from this instant instead of the real clock, so the numbers in
+   * the training material stay the same no matter when the workshop runs. Default `2026-12-07T00:00:00Z`.
+   */
+  dataAsOf: datetime
+
+  /**
+   * Risk at or above this value is banded `High`. Default 0.7.
+   */
+  riskBandHigh: double
+
+  /**
+   * Risk at or above this value (and below {@link #riskBandHigh}) is banded `Medium`. Default 0.4.
+   */
+  riskBandMedium: double
+
+  /**
+   * URL of the instructor's finished version of the app. When set, the "Switch to final version" button opens it
+   * (adding `?returnTo=<this app>`); when empty the button is disabled and reads "Final version not deployed yet".
+   */
+  finalVersionUrl: string
+
+  /**
+   * Label shown in the header badge. `Your version` by default; the instructor's deployment sets it to
+   * `Final version`, which also turns the switch button into "Back to my version".
+   */
+  versionLabel: string
+}

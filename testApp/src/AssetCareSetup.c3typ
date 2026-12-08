@@ -1,0 +1,108 @@
+/**
+ * One-time (but safe to repeat) set-up of a fresh AssetCare workspace.
+ *
+ * The platform loads `data/` files automatically on the first deployment, which covers sites, assets, technicians,
+ * failures and the sensor series headers. Everything else needs a method call, and `run()` does all of it in order:
+ *
+ *  1. {@link #loadSensorReadings} — raw readings into the key-value store (KV types cannot be seeded from `data/`)
+ *  2. {@link #loadWorkOrders} — the CMMS CSV through the real data-integration pipeline (file inbox → source type →
+ *     transform → `WorkOrder`), the worked example of training step 2
+ *  3. {@link #normalizeSensors} — normalize the 48 series so metrics can be evaluated
+ *  4. {@link AssetRiskService#train} + {@link AssetRiskService#promote} + {@link AssetRiskService#score} when no
+ *     CHAMPION model exists yet
+ *  5. {@link #createTestUsers} — the users you preview the app with
+ *
+ * Every step checks what already exists, so running `AssetCareSetup.run()` twice is harmless. Call it from the
+ * console or ask C3 Code to run it; it takes a few minutes the first time (mostly model training).
+ */
+type AssetCareSetup {
+  /**
+   * Runs every set-up step in order and returns what was done. Idempotent.
+   *
+   * @return one human-readable line per step, for example `WorkOrder: 1122 records (loaded)`
+   */
+  run: function(): [string] js-server
+
+  /**
+   * Loads `resource/data/sensor_readings.csv` into {@link AssetSensorReading} in batches of a few thousand rows.
+   * Skips the load when the store already holds exactly as many readings as the file (unless `force`). Uses
+   * Python/pandas because parsing 70k CSV lines is what pandas is for.
+   *
+   * @param force remove every reading and load the file again, even when the count already matches
+   *
+   * @return number of readings in the store after the call
+   */
+  loadSensorReadings: function(force: boolean): int py
+
+  /**
+   * Copies `resource/data/work_orders.csv` into the inbox of the `WorkOrdersFeed` {@link FileSourceCollection} and
+   * runs `process`, which parses rows as {@link SourceWorkOrder} and applies the `SourceWorkOrder-WorkOrder`
+   * transform. Waits until the 1,122 work orders have landed (or 3 minutes have passed).
+   *
+   * @return number of {@link WorkOrder} records after the call
+   */
+  loadWorkOrders: function(): int js-server
+
+  /**
+   * Runs `refreshNormalization` on every {@link AssetSensorSeries} synchronously, then checks a sample series with
+   * `isNormalized`. Needed once after the readings are loaded (and again after bulk changes to readings).
+   *
+   * @return number of series that report `isNormalized() == true`
+   */
+  normalizeSensors: function(): int js-server
+
+  /**
+   * Creates the two preview users and puts them in their AssetCare roles:
+   * `maria.lopez@example.com` (North Plant Mechanical technician → `AssetCare.Role.Technician`) and
+   * `assetcare.admin@example.com` (→ `AssetCare.Role.Admin`). Uses the platform test identity provider, which is
+   * available because the app runs in DEV mode. No passwords are set; switch user with `TestIdp.assumeUser`.
+   *
+   * @return the ids of the users that now exist
+   */
+  createTestUsers: function(): [string] js-server
+
+  /**
+   * Reports the record count of every AssetCare type plus the normalization and model state, for the README and
+   * TRAINING.md checks.
+   *
+   * @return `{ Site: 4, Asset: 60, ..., championVersion: 'asset-risk-v1' }`
+   */
+  status: function(): AssetCareSetup.Status js-server
+
+  /**
+   * Starts {@link #resetToBase} in the background (an `AsyncAction`) and returns its id, so the UI's
+   * "Restart app" button does not have to hold an HTTP request open for the minute the reset takes.
+   * Poll {@link #resetStatus} with the id. Admin only (the Technician role has no `AssetCareSetup` permission).
+   *
+   * @return id of the AsyncAction running the reset
+   */
+  startReset: function(): string js-server
+
+  /**
+   * State of a reset started with {@link #startReset}.
+   *
+   * @param actionId the id returned by {@link #startReset}
+   * @return `running`, `done` (with the step report) or `failed` (with the server error)
+   */
+  resetStatus: function(actionId: !string): AssetCareSetup.ResetStatus js-server
+
+  /**
+   * Puts the **data and the model** back to the base state of the training app. Code is not touched: reset the
+   * code to the training repository's base first (C3 Code Git menu), then run this.
+   *
+   *  1. Deletes every record of entity types the package declares that are not part of the base app
+   *     (for example `PartUsage` from training step 1) — only types whose `.c3typ` still exists can be found.
+   *  2. Deletes base records that are not in the base data files and re-loads the base data: `data/` files
+   *     (sites, assets, technicians, failures, series), the 1,122 work orders (through the `SourceWorkOrder`
+   *     transform) and the 69,774 sensor readings; then re-normalizes the series.
+   *  3. Removes every model version except `asset-risk-v1` (version cards, MlModels, routes) and extra
+   *     `Asset#...` feature sets, restores the base feature sets, makes v1 CHAMPION (training it again if it is
+   *     missing), deletes all risk scores and re-scores.
+   *  4. Makes sure the preview users exist.
+   *
+   * Runtime configuration overrides (for example `finalVersionUrl` set for an environment) are left as they are.
+   *
+   * @return one line per step
+   */
+  resetToBase: function(): [string] js-server
+}

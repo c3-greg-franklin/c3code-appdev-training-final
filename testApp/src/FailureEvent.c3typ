@@ -1,0 +1,34 @@
+/**
+ * A recorded breakdown of an {@link Asset}: when it failed, how, and how long it was out of service.
+ *
+ * Failures are the ground truth for the risk model: a training row (asset, day) is labelled `1` when a
+ * `FailureEvent` for that asset has `failedAt` within the 14 days after the row's day (see
+ * {@link AssetRiskFeatures#labelBatch}). They are also drawn as markers on the asset's sensor charts.
+ * The id is the failure code from the source data (for example `F-0001`).
+ */
+entity type FailureEvent {
+  /**
+   * The asset that failed.
+   */
+  asset: Asset
+
+  /**
+   * Moment the failure was detected (UTC).
+   */
+  failedAt: datetime
+
+  /**
+   * Short failure classification, for example `Bearing wear`, `Overheating`, `Seal leak`.
+   */
+  failureMode: string
+
+  /**
+   * Hours the asset was out of service. Sensor readings stop while the asset is down.
+   */
+  downtimeHours: double
+
+  /**
+   * The corrective work order raised to repair the failure, when one exists.
+   */
+  repairWorkOrder: WorkOrder
+}

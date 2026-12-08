@@ -1,0 +1,5 @@
+id,name,region,timezone
+NP,North Plant,North,America/Chicago
+SP,South Plant,South,America/Chicago
+ET,East Terminal,East,America/New_York
+WD,West Depot,West,America/Los_Angeles

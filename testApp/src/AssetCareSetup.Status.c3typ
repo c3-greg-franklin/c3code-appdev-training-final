@@ -1,0 +1,30 @@
+/**
+ * Snapshot of the workspace state returned by {@link AssetCareSetup#status}: record counts per type and the state of
+ * normalization and the risk model. Used by the README/TRAINING.md checks ("the counts must be ...").
+ */
+type AssetCareSetup.Status {
+  /** Number of {@link Site} records (expected 4). */
+  sites: int
+  /** Number of {@link Asset} records (expected 60: 12 systems + 48 equipment). */
+  assets: int
+  /** Number of {@link Technician} records (expected 16). */
+  technicians: int
+  /** Number of {@link WorkOrder} records (expected 1,122). */
+  workOrders: int
+  /** Number of {@link FailureEvent} records (expected 30). */
+  failureEvents: int
+  /** Number of {@link AssetSensorSeries} headers (expected 48). */
+  sensorSeries: int
+  /** Number of {@link AssetSensorReading} points (expected 69,774). */
+  sensorReadings: int
+  /** Number of series whose normalization is complete (expected 48 after {@link AssetCareSetup#normalizeSensors}). */
+  normalizedSeries: int
+  /** Number of {@link AssetRiskScore} rows. */
+  riskScores: int
+  /** Number of equipment assets with a score dated {@link AssetCareConfig#dataAsOf} (expected 48). */
+  assetsWithCurrentScore: int
+  /** Id of the model version whose route is CHAMPION, or null when no model has been trained yet. */
+  championVersion: string
+  /** Ids of the test users that exist. */
+  testUsers: [string]
+}

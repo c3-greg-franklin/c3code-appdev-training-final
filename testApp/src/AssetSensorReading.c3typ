@@ -1,0 +1,34 @@
+/**
+ * One sensor reading of an equipment asset: temperature, vibration and pressure at one instant.
+ *
+ * Mixing `TimedDataPoint<AssetSensorSeries>` makes this the data point type of the {@link AssetSensorSeries}
+ * header: `parent` points at the series and `start` is the reading time. Readings arrive every 6 hours.
+ *
+ * The `@db` annotation stores the points in the key-value store (Cassandra on this cluster) partitioned by
+ * `parent` and ordered by `start`, which is the idiomatic layout for high-volume time series. The `@ts` annotations
+ * tell the normalizer how to aggregate each field onto the header's `HOUR` grid: `AVG`, because all three are
+ * instantaneous measurements (an average over an interval is meaningful; a sum is not).
+ *
+ * Rows live in `data/AssetSensorReading/sensor_readings.csv` (69,879 rows across 48 series) and are loaded on first
+ * deployment; {@link AssetCareSetup#normalizeSensors} then runs `refreshNormalization`.
+ */
+@db(datastore='kv', partitionKeyField='parent', persistenceOrder='start')
+entity type AssetSensorReading mixes TimedDataPoint<AssetSensorSeries> {
+  /**
+   * Temperature in degrees Celsius.
+   */
+  @ts(treatment='AVG')
+  temperature: double
+
+  /**
+   * Vibration velocity in mm/s. Rising vibration is the strongest failure precursor in this data.
+   */
+  @ts(treatment='AVG')
+  vibration: double
+
+  /**
+   * Pressure in bar. Unstable pressure (high standard deviation) precedes some failures.
+   */
+  @ts(treatment='AVG')
+  pressure: double
+}

@@ -1,0 +1,34 @@
+/**
+ * A physical location that owns equipment and employs technicians, for example a plant, a terminal or a depot.
+ *
+ * `Site` is the top of the AssetCare hierarchy: a {@link Site} has many {@link Asset}s and many {@link Technician}s.
+ * The id is the short site code from the source data (for example `NP` for North Plant) and `name` (built in on
+ * every entity type) holds the display name.
+ *
+ * Row-level security hangs off this type: the Technician role may only read records whose site employs the signed-in
+ * user (see `metadata/Role/AssetCare.Role.Technician.json`).
+ */
+entity type Site {
+  /**
+   * Broad geographic region the site belongs to, for example `North` or `West`. Free text in the source data.
+   */
+  region: string
+
+  /**
+   * IANA time zone of the site, for example `America/Chicago`. Stored so a UI can render local times later; the
+   * app itself works in UTC.
+   */
+  timezone: string
+
+  /**
+   * All assets (systems and equipment) located at this site. Inverse of {@link Asset#site}; nothing is stored on
+   * `Site` for this field, it is resolved through the `site` foreign key on `Asset`.
+   */
+  assets: [Asset](site)
+
+  /**
+   * All technicians employed at this site. Inverse of {@link Technician#site}. Used by the Technician role's data
+   * permissions (`technicians.email == _context.userId`) to decide which rows a signed-in technician may see.
+   */
+  technicians: [Technician](site)
+}

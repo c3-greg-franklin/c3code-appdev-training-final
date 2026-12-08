@@ -1,0 +1,19 @@
+/**
+ * The time series *header* for one equipment asset's sensor readings.
+ *
+ * C3 splits a time series into a header (this type) that carries metadata such as the normalization `interval`,
+ * and the data points ({@link AssetSensorReading}) that carry the measurements. Mixing `TimedDataHeader` enrols the
+ * series in normalization: raw 6-hourly readings are resampled to a regular `HOUR` grid once, stored, and every
+ * metric or `tsEval` reads the normalized values (`normalized.data.<field>`).
+ *
+ * There is exactly one header per equipment asset, with id `<assetId>-sensors` (for example `NP-CWS-01-sensors`),
+ * created from `data/AssetSensorSeries/sensor_series.csv` with `interval = HOUR`. Systems have no series.
+ * Metrics on {@link Asset} reach it through `path: "sensorSeries"`.
+ */
+entity type AssetSensorSeries mixes TimedDataHeader<AssetSensorReading> {
+  /**
+   * The equipment asset these readings belong to. Required: a series without an asset would be unreachable from the
+   * metrics and invisible to row-level security (`asset.site.technicians.email`).
+   */
+  asset: !Asset
+}

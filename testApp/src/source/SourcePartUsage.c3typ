@@ -1,0 +1,55 @@
+/**
+ * The Databricks table `workspace.assetcare_training.part_usage`, one row per part booked on a work order, exactly as
+ * the table has it.
+ *
+ * An external type: nothing is stored in C3, and `SourcePartUsage.fetch()` reads the table live in Databricks. It is
+ * the source of the `PartUsageCollection` pipeline, whose transform `metadata/Transform/SourcePartUsage-PartUsage.js`
+ * turns each row into a {@link PartUsage}. The table name is catalog-qualified because Unity Catalog rejects the
+ * two-part name.
+ */
+entity type SourcePartUsage mixes External, NoSystemCols, Source schema name 'workspace.assetcare_training.part_usage' {
+  /**
+   * Part usage code, for example `PU-000001`. Becomes the {@link PartUsage} id.
+   */
+  id: string schema name 'PART_USAGE_ID'
+
+  /**
+   * Work order number, for example `WO-10004`. Becomes the {@link PartUsage#workOrder} reference.
+   */
+  woNumber: string schema name 'WO_NUMBER'
+
+  /**
+   * Part number, for example `GSK-9001`.
+   */
+  partNo: string schema name 'PART_NO'
+
+  /**
+   * Part description, for example `Gasket set`.
+   */
+  partDesc: string schema name 'PART_DESC'
+
+  /**
+   * Quantity used. The table stores it as text, so the transform converts it to a number.
+   */
+  qty: string schema name 'QTY'
+
+  /**
+   * Price of one unit, in USD.
+   */
+  unitCostUsd: double schema name 'UNIT_COST_USD'
+
+  /**
+   * Supplier the part was bought from.
+   */
+  supplierName: string schema name 'SUPPLIER_NAME'
+
+  /**
+   * Day the part was used, as text in `MM/dd/yyyy` form, for example `12/07/2025`.
+   */
+  usedOn: string schema name 'USED_ON'
+
+  /**
+   * When the row was last changed in Databricks. Used with `id` as the change-tracking order of the collection.
+   */
+  updatedAt: datetime no tz schema name 'UPDATED_AT'
+}

@@ -1,0 +1,6 @@
+{
+  "id": "AverageTemperature30d",
+  "name": "AverageTemperature30d",
+  "expression": "window('AVG', AverageTemperature, -30, 30)",
+  "description": "Mean of the daily AverageTemperature over the 30 days before each day."
+}

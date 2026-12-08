@@ -1,0 +1,6 @@
+{
+  "id": "AverageVibration7d",
+  "name": "AverageVibration7d",
+  "expression": "window('AVG', AverageVibration, -7, 7)",
+  "description": "Mean of the daily AverageVibration over the 7 days before each day (the current day excluded). Model feature avgVibration7d."
+}

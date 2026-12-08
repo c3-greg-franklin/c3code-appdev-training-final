@@ -1,0 +1,6 @@
+{
+  "id": "TemperatureRise",
+  "name": "TemperatureRise",
+  "expression": "MaxTemperature7d - AverageTemperature30d",
+  "description": "How far last week's peak temperature sits above the 30-day average temperature, in °C. Model feature temperatureRise."
+}

@@ -1,0 +1,6 @@
+{
+  "name": "WorkOrdersFeed",
+  "description": "The CMMS work order export (work_orders.csv). Rows are parsed as SourceWorkOrder and transformed into WorkOrder by metadata/Transform/SourceWorkOrder-WorkOrder.js.",
+  "sourceSystem": "AssetCareFiles",
+  "source": "SourceWorkOrder"
+}

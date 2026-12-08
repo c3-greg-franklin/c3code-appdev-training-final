@@ -1,0 +1,61 @@
+id,name,assetType,site,parent,manufacturer,installDate,criticality,status
+NP-CWS,North Plant Cooling Water System,System,NP,,,,High,Running
+NP-CWS-01,Cooling Water Pump 1,Pump,NP,NP-CWS,Atlas Hydraulics,2022-11-11T00:00:00Z,High,Running
+NP-CWS-02,Cooling Water Pump 2,Pump,NP,NP-CWS,Meridian Flow,2011-09-15T00:00:00Z,High,Running
+NP-CWS-03,Cooling Water Motor 3,Motor,NP,NP-CWS,Meridian Flow,2024-11-17T00:00:00Z,Medium,Running
+NP-CWS-04,Cooling Water Motor 4,Motor,NP,NP-CWS,Volta Drives,2019-06-27T00:00:00Z,Medium,Running
+NP-CAS,North Plant Compressed Air System,System,NP,,,,High,Running
+NP-CAS-01,Compressed Air Compressor 1,Compressor,NP,NP-CAS,Atlas Hydraulics,2011-10-11T00:00:00Z,Medium,Running
+NP-CAS-02,Compressed Air Compressor 2,Compressor,NP,NP-CAS,Atlas Hydraulics,2018-08-18T00:00:00Z,High,Running
+NP-CAS-03,Compressed Air Motor 3,Motor,NP,NP-CAS,Meridian Flow,2021-09-02T00:00:00Z,Medium,Running
+NP-CAS-04,Compressed Air Motor 4,Motor,NP,NP-CAS,Keystone Electric,2017-06-25T00:00:00Z,High,Running
+NP-HVS,North Plant HVAC System,System,NP,,,,High,Running
+NP-HVS-01,HVAC HVAC Unit 1,HVAC Unit,NP,NP-HVS,Granite Conveyance,2022-06-27T00:00:00Z,Low,Running
+NP-HVS-02,HVAC HVAC Unit 2,HVAC Unit,NP,NP-HVS,Granite Conveyance,2013-09-24T00:00:00Z,High,Running
+NP-HVS-03,HVAC HVAC Unit 3,HVAC Unit,NP,NP-HVS,Granite Conveyance,2024-06-22T00:00:00Z,High,Running
+NP-HVS-04,HVAC Motor 4,Motor,NP,NP-HVS,Meridian Flow,2013-11-10T00:00:00Z,High,Running
+SP-PPS,South Plant Process Pump System,System,SP,,,,High,Running
+SP-PPS-01,Process Pump Pump 1,Pump,SP,SP-PPS,Meridian Flow,2024-10-12T00:00:00Z,High,Running
+SP-PPS-02,Process Pump Pump 2,Pump,SP,SP-PPS,Northwind Pumps,2015-06-11T00:00:00Z,Low,Running
+SP-PPS-03,Process Pump Pump 3,Pump,SP,SP-PPS,Atlas Hydraulics,2018-06-18T00:00:00Z,Medium,Maintenance
+SP-PPS-04,Process Pump Motor 4,Motor,SP,SP-PPS,Volta Drives,2023-10-28T00:00:00Z,Low,Running
+SP-PGS,South Plant Power Generation System,System,SP,,,,High,Running
+SP-PGS-01,Power Generation Generator 1,Generator,SP,SP-PGS,Volta Drives,2015-06-12T00:00:00Z,Medium,Running
+SP-PGS-02,Power Generation Generator 2,Generator,SP,SP-PGS,Volta Drives,2011-06-26T00:00:00Z,High,Running
+SP-PGS-03,Power Generation Motor 3,Motor,SP,SP-PGS,Keystone Electric,2019-08-05T00:00:00Z,Medium,Running
+SP-PGS-04,Power Generation Compressor 4,Compressor,SP,SP-PGS,Atlas Hydraulics,2013-10-30T00:00:00Z,Low,Running
+SP-MHS,South Plant Material Handling System,System,SP,,,,High,Running
+SP-MHS-01,Material Handling Conveyor 1,Conveyor,SP,SP-MHS,Northwind Pumps,2024-07-12T00:00:00Z,Medium,Running
+SP-MHS-02,Material Handling Conveyor 2,Conveyor,SP,SP-MHS,Summit Power,2021-07-16T00:00:00Z,Low,Running
+SP-MHS-03,Material Handling Conveyor 3,Conveyor,SP,SP-MHS,Granite Conveyance,2019-05-22T00:00:00Z,High,Running
+SP-MHS-04,Material Handling Motor 4,Motor,SP,SP-MHS,Volta Drives,2020-06-21T00:00:00Z,Medium,Running
+ET-CWS,East Terminal Cooling Water System,System,ET,,,,High,Running
+ET-CWS-01,Cooling Water Pump 1,Pump,ET,ET-CWS,Northwind Pumps,2018-09-25T00:00:00Z,High,Running
+ET-CWS-02,Cooling Water Pump 2,Pump,ET,ET-CWS,Meridian Flow,2018-11-06T00:00:00Z,High,Running
+ET-CWS-03,Cooling Water Motor 3,Motor,ET,ET-CWS,Volta Drives,2013-06-12T00:00:00Z,Low,Running
+ET-CWS-04,Cooling Water Motor 4,Motor,ET,ET-CWS,Volta Drives,2015-07-20T00:00:00Z,Medium,Running
+ET-MHS,East Terminal Material Handling System,System,ET,,,,High,Running
+ET-MHS-01,Material Handling Conveyor 1,Conveyor,ET,ET-MHS,Granite Conveyance,2011-06-25T00:00:00Z,High,Running
+ET-MHS-02,Material Handling Conveyor 2,Conveyor,ET,ET-MHS,Summit Power,2015-11-25T00:00:00Z,Medium,Running
+ET-MHS-03,Material Handling Conveyor 3,Conveyor,ET,ET-MHS,Granite Conveyance,2022-07-08T00:00:00Z,Low,Running
+ET-MHS-04,Material Handling Motor 4,Motor,ET,ET-MHS,Meridian Flow,2015-09-28T00:00:00Z,Low,Running
+ET-CAS,East Terminal Compressed Air System,System,ET,,,,High,Running
+ET-CAS-01,Compressed Air Compressor 1,Compressor,ET,ET-CAS,Volta Drives,2011-07-16T00:00:00Z,Medium,Running
+ET-CAS-02,Compressed Air Compressor 2,Compressor,ET,ET-CAS,Volta Drives,2013-09-27T00:00:00Z,Low,Running
+ET-CAS-03,Compressed Air Motor 3,Motor,ET,ET-CAS,Volta Drives,2018-06-03T00:00:00Z,Medium,Running
+ET-CAS-04,Compressed Air Motor 4,Motor,ET,ET-CAS,Meridian Flow,2017-07-09T00:00:00Z,High,Running
+WD-PPS,West Depot Process Pump System,System,WD,,,,High,Running
+WD-PPS-01,Process Pump Pump 1,Pump,WD,WD-PPS,Northwind Pumps,2024-09-14T00:00:00Z,High,Running
+WD-PPS-02,Process Pump Pump 2,Pump,WD,WD-PPS,Atlas Hydraulics,2023-10-06T00:00:00Z,High,Running
+WD-PPS-03,Process Pump Pump 3,Pump,WD,WD-PPS,Meridian Flow,2015-10-04T00:00:00Z,Medium,Running
+WD-PPS-04,Process Pump Motor 4,Motor,WD,WD-PPS,Meridian Flow,2017-06-11T00:00:00Z,Low,Down
+WD-PGS,West Depot Power Generation System,System,WD,,,,High,Running
+WD-PGS-01,Power Generation Generator 1,Generator,WD,WD-PGS,Volta Drives,2008-10-28T00:00:00Z,Medium,Running
+WD-PGS-02,Power Generation Generator 2,Generator,WD,WD-PGS,Keystone Electric,2024-08-09T00:00:00Z,High,Running
+WD-PGS-03,Power Generation Motor 3,Motor,WD,WD-PGS,Volta Drives,2023-07-06T00:00:00Z,Medium,Running
+WD-PGS-04,Power Generation Compressor 4,Compressor,WD,WD-PGS,Volta Drives,2024-08-24T00:00:00Z,Medium,Running
+WD-HVS,West Depot HVAC System,System,WD,,,,High,Running
+WD-HVS-01,HVAC HVAC Unit 1,HVAC Unit,WD,WD-HVS,Boreal Air,2019-09-17T00:00:00Z,High,Running
+WD-HVS-02,HVAC HVAC Unit 2,HVAC Unit,WD,WD-HVS,Boreal Air,2015-09-14T00:00:00Z,Medium,Running
+WD-HVS-03,HVAC HVAC Unit 3,HVAC Unit,WD,WD-HVS,Summit Climate,2019-10-01T00:00:00Z,Medium,Running
+WD-HVS-04,HVAC Motor 4,Motor,WD,WD-HVS,Keystone Electric,2008-10-01T00:00:00Z,High,Running

@@ -1,0 +1,13 @@
+/**
+ * Progress of a reset started with {@link AssetCareSetup#startReset}, returned by {@link AssetCareSetup#resetStatus}.
+ */
+type AssetCareSetup.ResetStatus {
+  /** The AsyncAction id the status belongs to. */
+  actionId: string
+  /** `running`, `done` or `failed`. */
+  state: string
+  /** The step report of {@link AssetCareSetup#resetToBase} once it is done. */
+  steps: [string]
+  /** The server error message when the reset failed. */
+  error: string
+}

@@ -1,0 +1,50 @@
+/**
+ * The predicted probability that an equipment {@link Asset} fails in the next 14 days, as of one date.
+ *
+ * Written by {@link AssetRiskService#score}: one row per equipment asset for {@link AssetCareConfig#dataAsOf} and
+ * one per week for the 12 weeks before it, so the risk-history charts have data. The id is
+ * `<assetId>-<yyyyMMdd>`, so re-scoring (for example after promoting a new model version) overwrites the same rows
+ * rather than piling up duplicates.
+ *
+ * `AssetRiskScore` is also the `targetType` of the `AssetRiskModel` ML project.
+ */
+entity type AssetRiskScore {
+  /**
+   * The scored asset.
+   */
+  asset: Asset
+
+  /**
+   * The "as of" date of the score (midnight UTC). Features were computed from data strictly before this date.
+   */
+  scoreDate: datetime
+
+  /**
+   * Probability of failure in the next 14 days, between 0 and 1.
+   */
+  risk: double
+
+  /**
+   * `High` when `risk >= riskBandHigh`, `Medium` when `risk >= riskBandMedium`, otherwise `Low`
+   * (thresholds from {@link AssetCareConfig}).
+   */
+  riskBand: string
+
+  /**
+   * Id of the {@link AssetRiskModelVersion} that produced the score, for example `asset-risk-v1`.
+   */
+  modelVersion: string
+
+  /**
+   * The three features that pushed the score up most, as readable sentences such as
+   * "Vibration trend 1.8x the 30-day average". A driver's contribution is its logistic-regression coefficient times
+   * its standardized value, so this is exact for the model, not an approximation.
+   */
+  topDrivers: [string]
+
+  /**
+   * The raw feature values the model saw for this row (`{ avgVibration7d: 4.1, vibrationTrend: 1.8, ... }`), kept so
+   * the UI and an assistant can explain the score without recomputing anything.
+   */
+  features: json
+}

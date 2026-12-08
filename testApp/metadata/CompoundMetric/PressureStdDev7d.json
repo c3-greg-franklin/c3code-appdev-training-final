@@ -1,0 +1,6 @@
+{
+  "id": "PressureStdDev7d",
+  "name": "PressureStdDev7d",
+  "expression": "window('STDDEV', AveragePressure, -7, 7)",
+  "description": "Standard deviation of the daily AveragePressure over the 7 days before each day: how unstable pressure has been this past week. Model feature pressureStdDev7d."
+}
